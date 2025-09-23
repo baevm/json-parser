@@ -1,17 +1,11 @@
+import { InvalidJsonException } from './errors'
 import { Lexer } from './lexer'
 import { Kind, Token } from './token'
-
-class InvalidJsonException extends Error {
-  constructor(literal: unknown) {
-    super(`Unexpected token '${literal}', ${literal} is not valid JSON`)
-  }
-}
 
 export class Parser {
   private readonly lexer: Lexer
   private currToken: Token
   private peekToken: Token
-  private parseErrors: string[]
 
   constructor(lexer: Lexer) {
     this.lexer = lexer
@@ -21,8 +15,6 @@ export class Parser {
     // set current token and next token to their values
     this.nextToken()
     this.nextToken()
-
-    this.parseErrors = []
   }
 
   private nextToken() {

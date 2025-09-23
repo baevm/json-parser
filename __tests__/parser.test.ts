@@ -50,6 +50,14 @@ describe('Parser', () => {
         expected: {},
       },
       {
+        input: `{"":0}`,
+        expected: { '': 0 },
+      },
+      {
+        input: `{"a":"b","a":"e"}`,
+        expected: { a: 'e' },
+      },
+      {
         input: `{"value": "testUser"}`,
         expected: { value: 'testUser' },
       },
@@ -143,6 +151,47 @@ describe('Parser', () => {
       const result = parser.parse()
 
       expect(result).toStrictEqual(expected)
+    })
+  })
+
+  describe('invalid json tests', () => {
+    type TestCase = {
+      input: string
+    }
+
+    const tests: TestCase[] = [
+      {
+        input: `{"x"::"b"}`,
+      },
+      {
+        input: `{:"b"}`,
+      },
+      {
+        input: `[,1]`,
+      },
+      {
+        input: `[NaN]`,
+      },
+      {
+        input: `{"id":0,}`,
+      },
+      {
+        input: `{"id":0,,,,,}`,
+      },
+      {
+        input: `{1:1}`,
+      },
+      {
+        input: `{key: 'value'}`,
+      },
+    ]
+
+    test.each(tests)('input: $input', ({ input }) => {
+      expect(() => {
+        const lexer = new Lexer(input)
+        const parser = new Parser(lexer)
+        parser.parse()
+      }).toThrow()
     })
   })
 })
